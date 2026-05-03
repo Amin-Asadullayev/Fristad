@@ -15,7 +15,7 @@
  */
 
 package dev.patrickgold.florisboard
-
+import dev.patrickgold.florisboard.pgp.PgpManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -311,7 +311,13 @@ class FlorisImeService : LifecycleInputMethodService() {
 
         @Suppress("DEPRECATION") // We do not retrieve the wallpaper but only listen to changes
         registerReceiver(wallpaperChangeReceiver, IntentFilter(Intent.ACTION_WALLPAPER_CHANGED))
+
+        // Generate test keypair if none exists yet
+        if (!PgpManager.isUnlocked()) {
+            PgpManager.generateKeyPair("Test User", "test@example.com", "testpass123")
+        }
     }
+
 
     override fun onCreateInputView(): View? {
         super.installViewTreeOwners()

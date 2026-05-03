@@ -15,7 +15,8 @@
  */
 
 package dev.patrickgold.florisboard.ime.smartbar
-
+import dev.patrickgold.florisboard.pgp.PgpContactPicker
+import dev.patrickgold.florisboard.pgp.PgpState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -39,6 +40,9 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.UnfoldLess
 import androidx.compose.material.icons.filled.UnfoldMore
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -105,6 +109,7 @@ fun Smartbar() {
         when (extendedActionsPlacement) {
             ExtendedActionsPlacement.ABOVE_CANDIDATES -> {
                 SnyggColumn(FlorisImeUi.Smartbar.elementName) {
+                    PgpContactPicker()
                     SmartbarSecondaryRow()
                     SmartbarMainRow()
                 }
@@ -112,6 +117,7 @@ fun Smartbar() {
 
             ExtendedActionsPlacement.BELOW_CANDIDATES -> {
                 SnyggColumn(FlorisImeUi.Smartbar.elementName) {
+                    PgpContactPicker()
                     SmartbarMainRow()
                     SmartbarSecondaryRow()
                 }
@@ -278,6 +284,20 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
     }
 
     @Composable
+    fun PgpToggle() {
+        val pgpEnabled by PgpState.isEnabled.collectAsState()
+        SnyggIconButton(
+            elementName = FlorisImeUi.SmartbarExtendedActionsToggle.elementName,
+            onClick = { PgpState.toggle() },
+                        modifier = Modifier.sizeIn(maxHeight = FlorisImeSizing.smartbarHeight).aspectRatio(1f)
+        ) {
+            SnyggIcon(
+                imageVector = if (pgpEnabled) Icons.Default.Lock else Icons.Default.LockOpen,
+            )
+        }
+    }
+
+    @Composable
     fun StickyAction() {
         val actionArrangement by prefs.smartbar.actionArrangement.collectAsState()
         val evaluator by keyboardManager.activeSmartbarEvaluator.collectAsState()
@@ -343,9 +363,11 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
                 if (!flipToggles) {
                     SharedActionsToggle()
                     CenterContent()
+                    PgpToggle()
                     StickyAction()
                 } else {
                     StickyAction()
+                    PgpToggle()
                     CenterContent()
                     SharedActionsToggle()
                 }
@@ -355,9 +377,11 @@ private fun SmartbarMainRow(modifier: Modifier = Modifier) {
                 if (!flipToggles) {
                     ExtendedActionsToggle()
                     CenterContent()
+                    PgpToggle()
                     StickyAction()
                 } else {
                     StickyAction()
+                    PgpToggle()
                     CenterContent()
                     ExtendedActionsToggle()
                 }

@@ -15,7 +15,9 @@
  */
 
 package dev.patrickgold.florisboard.ime.keyboard
-
+import dev.patrickgold.florisboard.ime.editor.EditorInstance
+import dev.patrickgold.florisboard.pgp.PgpManager
+import dev.patrickgold.florisboard.pgp.PgpState
 import android.content.Context
 import android.icu.lang.UCharacter
 import android.view.KeyEvent
@@ -446,6 +448,19 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
     private fun handleEnter() {
         val info = editorInstance.activeInfo
         val isShiftPressed = inputEventDispatcher.isPressed(KeyCode.SHIFT)
+        val isNewline = info.imeOptions.flagNoEnterAction ||
+            info.inputAttributes.flagTextMultiLine && isShiftPressed
+
+        if (PgpState.isActive() && !isNewline){
+            val currentText = editorInstance.activeContent.text.toString().trim();
+            if (currentText.isNotEmpty()){
+                val encrypted = PgpManager.encryptToSelf(currentText);
+                if (encrypted != null){
+                    editorInstance.setSelection(0, currentText.length);
+                    editorInstance.commitText(encrypted);
+                }
+            }
+        }
         if (editorInstance.tryPerformEnterCommitRaw()) {
             return
         }
